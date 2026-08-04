@@ -1,0 +1,13 @@
+# Vercel
+.vercel
+
+# Dependencies (não usadas, mas por segurança)
+node_modules/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editores
+.vscode/
+.idea/

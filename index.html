@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Extração Tributária com o Tributacao.exe · LC Sistemas</title>
+<meta name="description" content="Guia operacional da LC Sistemas: como usar o Tributacao.exe para extrair a planilha de classificação tributária direto do banco do sistema.">
+<link rel="icon" href="assets/logo.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Extração Tributária com o Tributacao.exe · LC Sistemas">
+<meta property="og:description" content="Guia passo a passo para rodar a extração tributária no sistema em poucos passos.">
+<meta property="og:image" content="assets/logo.png">
+<style>
+  :root{
+    --bg:#0d0a1a;
+    --bg-2:#150f2b;
+    --card:#1a1330;
+    --card-2:#211840;
+    --border:#382a63;
+    --purple:#a855f7;
+    --purple-2:#7c3aed;
+    --purple-soft:#c084fc;
+    --text:#ece8f7;
+    --muted:#a99fc9;
+    --green:#34d399;
+    --red:#f87171;
+    --amber:#fbbf24;
+    --blue:#60a5fa;
+    --glow:0 0 30px rgba(168,85,247,.35);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+    background:radial-gradient(1200px 800px at 15% -10%,#2a1a55 0%,transparent 55%),
+               radial-gradient(1000px 700px at 100% 0%,#3a1d63 0%,transparent 50%),
+               var(--bg);
+    color:var(--text);
+    line-height:1.6;
+    min-height:100vh;
+  }
+  .wrap{max-width:1050px;margin:0 auto;padding:0 22px 90px}
+
+  .progress-shell{
+    position:sticky;top:0;z-index:40;
+    background:rgba(13,10,26,.82);backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--border);
+    padding:12px 22px;
+  }
+  .progress-inner{max-width:1050px;margin:0 auto;display:flex;align-items:center;gap:14px}
+  .progress-track{flex:1;height:7px;background:var(--card-2);border-radius:20px;overflow:hidden}
+  .progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--purple-2),var(--purple));
+    border-radius:20px;transition:width .4s ease;box-shadow:0 0 12px rgba(168,85,247,.6)}
+  .progress-label{font-size:.82rem;color:var(--muted);white-space:nowrap;min-width:150px;text-align:right}
+  .progress-label b{color:var(--purple-soft)}
+
+  header{text-align:center;padding:52px 20px 30px}
+  .logo{height:66px;width:auto;margin:0 auto 20px;display:block;
+    filter:drop-shadow(0 4px 18px rgba(168,85,247,.4))}
+  .badge{
+    display:inline-block;font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;
+    color:var(--purple-soft);border:1px solid var(--border);
+    padding:6px 16px;border-radius:40px;margin-bottom:22px;
+    background:rgba(168,85,247,.08);
+  }
+  header h1{
+    font-size:2.4rem;font-weight:800;line-height:1.2;
+    background:linear-gradient(120deg,#fff 10%,var(--purple-soft) 60%,var(--purple) 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    margin-bottom:14px;
+  }
+  header p.sub{color:var(--muted);max-width:660px;margin:0 auto;font-size:1.05rem}
+  .brand{margin-top:20px;font-size:.8rem;color:var(--muted);letter-spacing:.05em}
+  .brand b{color:var(--purple-soft)}
+
+  .info-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:26px 0 12px}
+  @media(max-width:760px){.info-grid{grid-template-columns:1fr}}
+  .info-card{
+    background:linear-gradient(160deg,var(--card),var(--card-2));
+    border:1px solid var(--border);border-radius:18px;padding:24px;
+  }
+  .info-card h3{display:flex;align-items:center;gap:10px;font-size:1.05rem;margin-bottom:12px;color:#fff}
+  .info-card .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;
+    background:rgba(168,85,247,.15);border:1px solid var(--border);font-size:1.1rem}
+  .info-card p{color:var(--muted);font-size:.95rem}
+
+  .sec-title{margin:46px 0 20px;display:flex;align-items:center;gap:14px}
+  .sec-title .line{flex:1;height:1px;background:linear-gradient(90deg,var(--border),transparent)}
+  .sec-title h2{font-size:1.35rem;color:#fff;white-space:nowrap}
+
+  .callout{border-radius:12px;padding:16px 20px;margin:14px 0;font-size:.95rem;border:1px solid}
+  .callout b.title{display:block;margin-bottom:8px;font-size:.92rem;letter-spacing:.03em}
+  .callout ul{list-style:none;margin:6px 0 0}
+  .callout ol{margin:6px 0 0 18px}
+  .callout ul li{position:relative;padding-left:24px;margin-bottom:8px;color:var(--text)}
+  .callout ol li{margin-bottom:8px;color:var(--text)}
+  .callout ul li::before{content:"";position:absolute;left:4px;top:10px;width:7px;height:7px;
+    border-radius:50%;background:var(--purple);box-shadow:0 0 8px var(--purple)}
+  .c-can{background:rgba(52,211,153,.08);border-color:rgba(52,211,153,.35)}
+  .c-can li::before{background:var(--green);box-shadow:0 0 8px var(--green)}
+  .c-can b.title{color:var(--green)}
+  .c-info{background:rgba(96,165,250,.08);border-color:rgba(96,165,250,.35)}
+  .c-info b.title{color:var(--blue)}
+  .c-warn{background:rgba(251,191,36,.07);border-color:rgba(251,191,36,.35)}
+  .c-warn li::before{background:var(--amber);box-shadow:0 0 8px var(--amber)}
+  .c-warn b.title{color:var(--amber)}
+  .c-important{background:rgba(248,113,113,.12);border-color:var(--red);box-shadow:0 0 22px rgba(248,113,113,.15)}
+  .c-important b.title{color:var(--red)}
+
+  .dl{
+    display:inline-flex;align-items:center;gap:8px;margin-top:12px;
+    background:linear-gradient(145deg,var(--purple-2),var(--purple));color:#fff;text-decoration:none;
+    padding:11px 20px;border-radius:10px;font-weight:700;font-size:.9rem;
+    box-shadow:0 4px 14px rgba(124,58,237,.4);transition:.2s
+  }
+  .dl:hover{filter:brightness(1.12);transform:translateY(-1px)}
+
+  .steps{display:flex;flex-direction:column;gap:16px}
+  .step{background:var(--card);border:1px solid var(--border);border-radius:16px;
+    overflow:hidden;transition:border-color .25s, box-shadow .25s}
+  .step.open{border-color:var(--purple-2);box-shadow:var(--glow)}
+  .step-head{display:flex;align-items:center;gap:16px;padding:18px 20px;cursor:pointer;user-select:none}
+  .step-head:hover{background:var(--card-2)}
+  .step-num{flex-shrink:0;width:46px;height:46px;border-radius:12px;display:grid;place-items:center;
+    font-weight:800;font-size:1.1rem;color:#fff;
+    background:linear-gradient(145deg,var(--purple-2),var(--purple));
+    box-shadow:0 4px 14px rgba(124,58,237,.4);transition:.25s}
+  .step.done .step-num{background:linear-gradient(145deg,#059669,#34d399);box-shadow:0 4px 14px rgba(52,211,153,.35)}
+  .step-head .titles{flex:1;min-width:0}
+  .step-head .titles h4{font-size:1.08rem;color:#fff}
+  .step-head .titles span{font-size:.85rem;color:var(--muted)}
+  .step-check{flex-shrink:0;width:26px;height:26px;border-radius:50%;border:2px solid var(--border);
+    display:grid;place-items:center;color:transparent;font-size:.85rem;transition:.2s;cursor:pointer}
+  .step.done .step-check{background:var(--green);border-color:var(--green);color:#04241a}
+  .chevron{flex-shrink:0;color:var(--muted);transition:transform .3s;font-size:.9rem}
+  .step.open .chevron{transform:rotate(180deg)}
+  .step-body{max-height:0;overflow:hidden;transition:max-height .45s ease;border-top:1px solid transparent}
+  .step.open .step-body{max-height:4000px;border-top-color:var(--border)}
+  .step-body-inner{padding:20px 24px 24px}
+  .step-body-inner p{color:var(--muted)}
+  .step-body-inner b{color:var(--text)}
+  code{background:rgba(168,85,247,.14);border:1px solid var(--border);color:var(--purple-soft);
+    padding:1px 7px;border-radius:6px;font-size:.88em}
+
+  .figure{margin:18px 0 2px;border-radius:12px;overflow:hidden;border:1px solid var(--border);
+    box-shadow:0 10px 30px rgba(0,0,0,.4);background:var(--card-2)}
+  .figure img{display:block;width:100%;height:auto}
+  .figure figcaption{padding:10px 16px;font-size:.82rem;color:var(--muted);
+    border-top:1px solid var(--border);background:rgba(168,85,247,.05)}
+
+  .quote{
+    background:linear-gradient(135deg,rgba(124,58,237,.18),rgba(168,85,247,.06));
+    border-left:3px solid var(--purple);border-radius:0 12px 12px 0;
+    padding:16px 20px;font-style:italic;color:#fff;margin:12px 0
+  }
+
+  footer{text-align:center;margin-top:50px;color:var(--muted);font-size:.82rem}
+  .reset-btn{margin-top:14px;background:transparent;border:1px solid var(--border);color:var(--muted);
+    padding:8px 18px;border-radius:30px;cursor:pointer;font-size:.82rem;transition:.2s}
+  .reset-btn:hover{border-color:var(--purple);color:var(--purple-soft)}
+</style>
+</head>
+<body>
+
+<div class="progress-shell">
+  <div class="progress-inner">
+    <span style="font-size:.8rem;color:var(--purple-soft);font-weight:700;letter-spacing:.08em">GUIA</span>
+    <div class="progress-track"><div class="progress-fill" id="pfill"></div></div>
+    <span class="progress-label"><b id="pcount">0</b>/6 etapas concluídas</span>
+  </div>
+</div>
+
+<div class="wrap">
+  <header>
+    <img class="logo" src="assets/logo.png" alt="LC Sistemas">
+    <span class="badge">Guia Operacional</span>
+    <h1>Extração Tributária com o Tributacao.exe</h1>
+    <p class="sub">O <b style="color:var(--purple-soft)">Tributacao.exe</b> conecta sozinho ao banco do sistema e gera a planilha de tributação. É só colocar o arquivo na pasta certa e mandar exportar — sem nenhuma configuração manual.</p>
+    <div class="brand"><b>LC Sistemas</b> · Equipe de Migração</div>
+  </header>
+
+  <div class="info-grid">
+    <div class="info-card">
+      <h3><span class="ic">🎯</span> Objetivo</h3>
+      <p>Gerar a planilha de classificação tributária do sistema, direto do banco, sem digitar nada à mão.</p>
+    </div>
+    <div class="info-card">
+      <h3><span class="ic">🧭</span> Quando utilizar</h3>
+      <p>Sempre que precisar extrair as informações de tributação do sistema para conferência, migração ou envio à LC.</p>
+    </div>
+  </div>
+
+  <div class="sec-title">
+    <h2>✅ Antes de começar</h2>
+    <div class="line"></div>
+  </div>
+
+  <div class="callout c-can">
+    <b class="title">✔ VOCÊ VAI PRECISAR DE</b>
+    <ul>
+      <li>O arquivo <b>Tributacao.exe</b> — a versão enviada pela LC.</li>
+      <li>A <b>LC Sistemas com o Kit PI</b> — disponível a partir da versão <b>LC ERP 3.2.0</b> (Reforma Tributária) ou superior.</li>
+      <li>Acesso à <b>pasta do sistema</b> no computador — a pasta que contém o arquivo <code>rede.txt</code>.</li>
+      <li>O sistema já instalado, conectando e operando normalmente.</li>
+    </ul>
+    <a class="dl" href="https://drive.google.com/file/d/1e18ZFWQRHyEG8wbe8-S6SjTHl358oUbb/view?usp=sharing" target="_blank" rel="noopener">⬇ Baixar o Tributacao.exe</a>
+  </div>
+
+  <div class="callout c-info">
+    <b class="title">💡 NÃO PRECISA CONFIGURAR NADA</b>
+    O Tributacao.exe lê o <code>rede.txt</code> que já existe na pasta e se conecta ao banco automaticamente.
+  </div>
+
+  <div class="callout c-important">
+    <b class="title">🚫 NÃO DEVE SER FEITO</b>
+    <ol>
+      <li>Devem ser alteradas apenas as informações a partir da <b>coluna D2</b>, que são referentes à tributação.</li>
+      <li>Não apagar linhas ou colunas da planilha.</li>
+      <li>Não criar novos produtos depois de extrair a tabela de tributação.</li>
+    </ol>
+  </div>
+
+  <div class="sec-title">
+    <h2>📋 Passo a passo</h2>
+    <div class="line"></div>
+  </div>
+
+  <div class="steps" id="steps">
+
+    <div class="step open" data-step>
+      <div class="step-head">
+        <div class="step-num">1</div>
+        <div class="titles"><h4>Copie o Tributacao.exe para a pasta do sistema</h4><span>Onde fica o rede.txt</span></div>
+        <div class="step-check" title="Marcar como concluída">✓</div>
+        <div class="chevron">▼</div>
+      </div>
+      <div class="step-body"><div class="step-body-inner">
+        <p>Coloque o arquivo <b>Tributacao.exe</b> dentro da <b>mesma pasta</b> onde está o sistema — a pasta que contém o arquivo <code>rede.txt</code>.</p>
+        <figure class="figure">
+          <img src="assets/step1.png" alt="Pasta do sistema com o Tributacao.exe ao lado do rede.txt" loading="lazy">
+          <figcaption>A pasta do sistema com o Tributacao.exe ao lado do rede.txt.</figcaption>
+        </figure>
+      </div></div>
+    </div>
+
+    <div class="step open" data-step>
+      <div class="step-head">
+        <div class="step-num">2</div>
+        <div class="titles"><h4>Abra o Tributacao.exe</h4><span>Conecta ao banco sozinho</span></div>
+        <div class="step-check" title="Marcar como concluída">✓</div>
+        <div class="chevron">▼</div>
+      </div>
+      <div class="step-body"><div class="step-body-inner">
+        <p>Dê <b>duplo clique</b> no Tributacao.exe. Ele abre e já lê o <code>rede.txt</code>, conectando ao banco sozinho.</p>
+        <figure class="figure">
+          <img src="assets/step2.png" alt="Tela inicial do Tributacao.exe aberta" loading="lazy">
+          <figcaption>Tela inicial do Tributacao.exe aberta.</figcaption>
+        </figure>
+      </div></div>
+    </div>
+
+    <div class="step open" data-step>
+      <div class="step-head">
+        <div class="step-num">3</div>
+        <div class="titles"><h4>Clique em Exportar</h4><span>Escolha onde salvar a planilha</span></div>
+        <div class="step-check" title="Marcar como concluída">✓</div>
+        <div class="chevron">▼</div>
+      </div>
+      <div class="step-body"><div class="step-body-inner">
+        <p>Clique no botão <b>Exportar</b> e escolha onde salvar a planilha com a tributação atual.</p>
+        <figure class="figure">
+          <img src="assets/step3.png" alt="Botão Exportar e a escolha do local para salvar" loading="lazy">
+          <figcaption>Clique em Exportar e escolha onde salvar a planilha.</figcaption>
+        </figure>
+      </div></div>
+    </div>
+
+    <div class="step open" data-step>
+      <div class="step-head">
+        <div class="step-num">4</div>
+        <div class="titles"><h4>Pegue a planilha gerada</h4><span>Salva no local escolhido</span></div>
+        <div class="step-check" title="Marcar como concluída">✓</div>
+        <div class="chevron">▼</div>
+      </div>
+      <div class="step-body"><div class="step-body-inner">
+        <p>Ao terminar, a planilha de tributação é salva no local escolhido. Abra para conferir os dados.</p>
+        <figure class="figure">
+          <img src="assets/step4.png" alt="Planilha .xlsx gerada, aberta para conferência" loading="lazy">
+          <figcaption>Planilha de tributação gerada, pronta para conferência.</figcaption>
+        </figure>
+      </div></div>
+    </div>
+
+    <div class="step open" data-step>
+      <div class="step-head">
+        <div class="step-num">5</div>
+        <div class="titles"><h4>Pronto ✅</h4><span>Ajuste apenas a tributação</span></div>
+        <div class="step-check" title="Marcar como concluída">✓</div>
+        <div class="chevron">▼</div>
+      </div>
+      <div class="step-body"><div class="step-body-inner">
+        <p>Extração concluída! Agora é só usar a planilha para <b>ajustar a tributação</b>. As informações de <b>ID_PRODUTO</b>, <b>NOME</b> e <b>BARRAS</b> são apenas para identificação.</p>
+      </div></div>
+    </div>
+
+    <div class="step open" data-step>
+      <div class="step-head">
+        <div class="step-num">6</div>
+        <div class="titles"><h4>Finalização</h4><span>Devolva para a migração</span></div>
+        <div class="step-check" title="Marcar como concluída">✓</div>
+        <div class="chevron">▼</div>
+      </div>
+      <div class="step-body"><div class="step-body-inner">
+        <p>Com a planilha já ajustada, entre em contato com a <b>migração</b> para atualizar o sistema com as novas tributações preenchidas na tabela.</p>
+      </div></div>
+    </div>
+
+  </div>
+
+  <div class="sec-title">
+    <h2>⚠️ Se algo der errado</h2>
+    <div class="line"></div>
+  </div>
+
+  <div class="callout c-warn">
+    <b class="title">ERROS MAIS COMUNS</b>
+    <ul>
+      <li><b>"rede.txt não encontrado"</b> → o Tributacao.exe não está na pasta certa. Confirme que ele está junto do <code>rede.txt</code>.</li>
+      <li><b>"erro ao conectar"</b> → veja se o sistema/banco está no ar e tente de novo.</li>
+      <li><b>A janela abre cortada ou grande demais</b> → você está com uma versão antiga; peça a atual à LC.</li>
+      <li><b>Qualquer outro erro</b> → tire um print da tela e envie ao suporte da LC.</li>
+    </ul>
+  </div>
+
+  <footer>
+    <div class="quote">"Dúvidas? Entre em contato com o suporte da <b>LC Sistemas</b>."</div>
+    <p>Guia · Extração Tributária com o Tributacao.exe — LC Sistemas</p>
+    <button class="reset-btn" id="reset">↺ Reiniciar checklist</button>
+  </footer>
+</div>
+
+<script>
+  const steps=[...document.querySelectorAll('[data-step]')];
+  const pfill=document.getElementById('pfill');
+  const pcount=document.getElementById('pcount');
+  function updateProgress(){
+    const done=steps.filter(s=>s.classList.contains('done')).length;
+    pfill.style.width=(done/steps.length*100)+'%';
+    pcount.textContent=done;
+  }
+  steps.forEach(step=>{
+    const head=step.querySelector('.step-head');
+    const check=step.querySelector('.step-check');
+    head.addEventListener('click',()=>step.classList.toggle('open'));
+    check.addEventListener('click',e=>{
+      e.stopPropagation();
+      step.classList.toggle('done');
+      updateProgress();
+    });
+  });
+  document.getElementById('reset').addEventListener('click',()=>{
+    steps.forEach(s=>s.classList.remove('done'));
+    updateProgress();
+  });
+</script>
+</body>
+</html>
